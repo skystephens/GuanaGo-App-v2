@@ -492,7 +492,7 @@ test('Webhook de Make.com actualiza producto', async () => {
 | **AWS** | Variable | ⭐⭐ | Complejo |
 | **DigitalOcean** | $5/mes | ⭐⭐⭐ | OK |
 
-**Recomendación:** Render (lo usas ya en guanago.travel)
+**Recomendación:** Render (lo usas ya en guiasanandresislas.com)
 
 ---
 

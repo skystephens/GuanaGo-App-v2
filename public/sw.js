@@ -35,6 +35,9 @@ self.addEventListener('fetch', (event) => {
   // CRM y finanzas siempre deben venir frescos del servidor.
   if (
     request.method !== 'GET' ||
+    url.pathname === '/mcp' ||
+    url.pathname.startsWith('/mcp/') ||
+    url.pathname === '/api' ||
     url.pathname.startsWith('/api/') ||
     url.origin !== self.location.origin
   ) {

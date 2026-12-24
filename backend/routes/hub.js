@@ -148,7 +148,7 @@ button:hover{opacity:.9}
       <button type="submit">Entrar al Hub →</button>
     </form>
   </div>
-  <div class="footer">guanago.travel · GuíaSAI S.A.S. RNT 48674</div>
+  <div class="footer">guiasanandresislas.com · GuíaSAI S.A.S. RNT 48674</div>
 </div>
 </body>
 </html>`;

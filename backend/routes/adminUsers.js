@@ -80,8 +80,8 @@ router.get('/', verifyFirebaseToken, async (req, res) => {
 
   // Fallback: return LOCAL_USERS so the panel is never empty
   const LOCAL_FALLBACK = [
-    { email: 'admin@guanago.travel',     nombre: 'Super Admin',    role: 'SuperAdmin' },
-    { email: 'dev@guanago.travel',       nombre: 'Admin Dev',      role: 'SuperAdmin' },
+    { email: 'admin@guiasai.com',     nombre: 'Super Admin',    role: 'SuperAdmin' },
+    { email: 'dev@guiasai.com',       nombre: 'Admin Dev',      role: 'SuperAdmin' },
     { email: 'info@guiasai.com',         nombre: 'GuiaSAI Admin',  role: 'SuperAdmin' },
     { email: 'nereams4ever@gmail.com',   nombre: 'Marta Porras',   role: 'SuperAdmin' },
   ];

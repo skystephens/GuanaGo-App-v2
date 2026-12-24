@@ -91,6 +91,12 @@ GuanaGo-App/
 - `GET /api/directory` - Directorio de lugares
 - `POST /api/chatbot/message` - Chatbot IA
 
+### Servidor MCP
+- Endpoint Streamable HTTP: `POST /mcp`
+- Requiere `MCP_AUTH_TOKEN` y `Authorization: Bearer <token>` o `x-api-key: <token>`. Sin token configurado responde `503`; token ausente/incorrecto responde `401`.
+- Las herramientas de escritura están deshabilitadas por defecto. Configura `MCP_ALLOW_WRITE=true` solo si quieres habilitar la creación de reservas y el envío de mensajes al chatbot.
+- `api_request` solo admite `GET` en una lista blanca de rutas; la comprobación de disponibilidad es una herramienta independiente de solo consulta.
+
 ### Protegidos (requieren autenticación)
 - `GET /api/auth/profile` - Perfil del usuario
 - `POST /api/reservations` - Crear reserva

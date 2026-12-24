@@ -75,7 +75,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 Content-Type: application/json
 
 // Ejemplo completo
-fetch('https://api.guanago.travel/api/v1/partners/dashboard', {
+fetch('https://app.guiasanandresislas.com/api/v1/partners/dashboard', {
   method: 'GET',
   headers: {
     'Content-Type': 'application/json',
@@ -291,7 +291,7 @@ node -e "console.log(process.env)"
 
 ```javascript
 // Login
-const res = await fetch('https://api.guanago.travel/api/v1/partners/auth/login', {
+const res = await fetch('https://app.guiasanandresislas.com/api/v1/partners/auth/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ email, password })
@@ -300,13 +300,13 @@ const { token } = await res.json();
 localStorage.setItem('partnerToken', token);
 
 // Dashboard
-const dashboard = await fetch('https://api.guanago.travel/api/v1/partners/dashboard', {
+const dashboard = await fetch('https://app.guiasanandresislas.com/api/v1/partners/dashboard', {
   headers: { 'Authorization': `Bearer ${token}` }
 });
 const stats = await dashboard.json();
 
 // Crear producto
-const newProduct = await fetch('https://api.guanago.travel/api/v1/partners/products', {
+const newProduct = await fetch('https://app.guiasanandresislas.com/api/v1/partners/products', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
@@ -333,7 +333,7 @@ NODE_ENV=development
 # Production
 PARTNERS_PORT=3000
 NODE_ENV=production
-CORS_ORIGIN=https://socios.guanago.travel
+CORS_ORIGIN=https://app.guiasanandresislas.com
 
 # Database
 AIRTABLE_API_KEY=patXXXXXX
@@ -349,7 +349,7 @@ MAKE_WEBHOOK_URL=https://hook.make.com/xxxxxxxx
 # Email
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=socios@guanago.travel
+SMTP_USER=info@guiasai.com
 SMTP_PASS=app_password
 
 # AWS S3

@@ -33,7 +33,7 @@ const PROJECTS = [
     name: "GuanaGO",
     icon: "🌊",
     color: "#06b6d4",
-    url: "guanago.travel",
+    url: "guiasanandresislas.com",
     status: "produccion",
     base: import.meta.env.VITE_AIRTABLE_BASE_ID || "appiReH55Qhrbv4Lk",
     tables: {
@@ -150,7 +150,7 @@ export default function AdminSkyPanel({ onBack }: Props) {
             <span className="text-xl">🌴</span>
             <div>
               <p className="text-sm font-bold text-white">SkyPanel</p>
-              <p className="text-xs text-slate-500">sky@guanago.travel</p>
+              <p className="text-xs text-slate-500">info@guiasai.com</p>
             </div>
           </div>
         </div>

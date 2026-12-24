@@ -16,7 +16,7 @@
 │                                                                                  │
 │  ┌────────────────┐       ┌────────────────┐       ┌────────────────┐          │
 │  │   PWA TRAVEL   │       │  PANEL SOCIOS  │       │  GUIASAI B2B   │          │
-│  │  guanago.travel│       │  (Restaurantes │       │  (Portafolio   │          │
+│  │  guiasanandresislas.com│       │  (Restaurantes │       │  (Portafolio   │          │
 │  │                │       │   Alojamientos)│       │   Actualizado)  │          │
 │  └────────┬────────┘       └────────┬────────┘       └────────┬────────┘          │
 │           │                         │                        │                   │
@@ -475,7 +475,7 @@ Response:
 {
   "qrCode": "data:image/png;base64,...",
   "partnerId": "pat_123456",
-  "qrUrl": "https://guanago.travel/p/pat_123456",
+  "qrUrl": "https://guiasanandresislas.com/p/pat_123456",
   "scans": {
     "total": 145,
     "thisMonth": 42,
@@ -687,7 +687,7 @@ SMTP_USER=noreply@guanago.com
 SMTP_PASS=xxxxx
 
 # === SEGURIDAD ===
-CORS_ORIGIN=https://guanago.travel,https://portal-socios.guanago.travel
+CORS_ORIGIN=https://guiasanandresislas.com,https://app.guiasanandresislas.com
 RATE_LIMIT_WINDOW=15m
 RATE_LIMIT_MAX_REQUESTS=100
 

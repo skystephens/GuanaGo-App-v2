@@ -157,7 +157,7 @@ Make Scenario: "GuanaGO Socios → GuiaSAI B2B Sync"
 │  └─ Record: Updated
 │
 ├─ Action 4: HTTP response to Backend
-│  ├─ POST https://backend.guanago.travel/api/v1/partners/sync-callback
+│  ├─ POST https://app.guiasanandresislas.com/api/v1/partners/sync-callback
 │  └─ Payload: { productId, guiasaiId, status: "success" }
 │
 └─ Action 5: Send email notification
@@ -186,7 +186,7 @@ MAKE_GUIASAI_API_KEY=your_guiasai_api_key
 GUIASAI_API_BASE_URL=https://guiasai.com/api/v1
 
 # Webhook de retorno (para confirmación)
-WEBHOOK_RETURN_URL=https://backend.guanago.travel/api/v1/partners/webhooks/sync-callback
+WEBHOOK_RETURN_URL=https://app.guiasanandresislas.com/api/v1/partners/webhooks/sync-callback
 ```
 
 ### Paso 3: Setup Google Sheets (opcional, para logging)
@@ -678,7 +678,7 @@ GUIASAI_API_BASE_URL=https://guiasai.com/api/v1
 pm2 logs guanago-partners-backend
 
 # 3. Monitorear webhooks
-curl https://backend.guanago.travel/api/v1/partners/admin/webhook-logs
+curl https://app.guiasanandresislas.com/api/v1/partners/admin/webhook-logs
 
 # 4. Setup alertas (opcional)
 # Configurar Sentry o similar para errores

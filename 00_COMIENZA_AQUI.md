@@ -121,7 +121,7 @@
 ALIADO LOCAL (Restaurante) FLUJO:
 
 1. REGISTRO
-   └─ Va a portal-socios.guanago.travel
+   └─ Va a app.guiasanandresislas.com
    └─ Completa formulario (nombre, ubicación, etc)
    └─ Verifica email
    └─ Admin aprueba en 24h

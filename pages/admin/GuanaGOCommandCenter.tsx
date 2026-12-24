@@ -894,13 +894,13 @@ const PHASES = [
   { label: 'Sem 1 — May 27–Jun 1', color: 'border-red-600',    title: 'Escrutinio + Contenido', items: ['Terminar escrutinio electoral', 'Poblar RAG: meta 35 registros', 'Cotización grupal volley', 'Command Center activo'] },
   { label: 'Sem 2 — Jun 2–8',      color: 'border-yellow-600', title: 'Código + Aliados',        items: ['Code al día en GitHub', 'Fix bugs (CotizacionView + imágenes)', 'Onboarding 5 aliados activos'] },
   { label: 'Sem 3 — Jun 9–15',     color: 'border-green-600',  title: 'MVP Turista',              items: ['Chatbot conectado a RAG', 'PWA manifest habilitado', '50 registros RAG'] },
-  { label: 'Jun 20 — Soft launch', color: 'border-blue-600',   title: 'Lanzamiento turista',      items: ['guanago.travel instalable como PWA', '5 aliados activos'] },
+  { label: 'Jun 20 — Soft launch', color: 'border-blue-600',   title: 'Lanzamiento turista',      items: ['guiasanandresislas.com instalable como PWA', '5 aliados activos'] },
   { label: 'Jun 30 — Público',     color: 'border-purple-600', title: 'Lanzamiento oficial',       items: ['Pasarela Wompi/PayU real', 'Perfil residente activo', 'WhatsApp Business GuanaGO'] },
 ];
 
 const QUICK_LINKS = [
   { label: 'Airtable Base',  href: 'https://airtable.com/appiReH55Qhrbv4Lk', icon: '🗄️', desc: 'Base de datos principal' },
-  { label: 'guanago.travel', href: 'https://guanago.travel',                  icon: '🌊', desc: 'App en producción' },
+  { label: 'guiasanandresislas.com', href: 'https://guiasanandresislas.com',                  icon: '🌊', desc: 'App en producción' },
   { label: 'GitHub Repo',    href: 'https://github.com/skystephens/GuanaGo-App-v2', icon: '🐙', desc: 'Código fuente' },
   { label: 'Render',         href: 'https://dashboard.render.com',             icon: '⚡', desc: 'Backend deploy' },
   { label: 'Ecosistema',     href: '/mapa-ecosistema.html',                    icon: '🗺️', desc: 'Mapa del ecosistema' },
