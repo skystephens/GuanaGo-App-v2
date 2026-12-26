@@ -58,9 +58,10 @@ const isMakeConfigured = () => {
  * Obtener todos los servicios turísticos
  */
 export const getServices = async (req, res, next) => {
+  let includeUnpublishedFlag = false;
   try {
     const { category, featured, search, includeUnpublished } = req.query;
-    const includeUnpublishedFlag = (includeUnpublished === 'true') || config.featureFlags.includeUnpublished;
+    includeUnpublishedFlag = (includeUnpublished === 'true') || config.featureFlags.includeUnpublished;
     
     // Eventos musicales RIMM Caribbean Night - siempre usar datos locales
     // (No están en Airtable, son gestionados internamente por RIMM)
