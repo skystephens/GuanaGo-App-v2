@@ -371,7 +371,7 @@ ACTION 3: Update Airtable (PartnerProducts)            │  │
                ▼                                       │  │
 ACTION 4: Webhook to Backend                          │  │
 ┌─ Method: POST                                       │  │
-├─ URL: https://backend.guanago.travel/api/v1/       │  │
+├─ URL: https://app.guiasanandresislas.com/api/v1/       │  │
 │        partners/webhooks/sync-callback              │  │
 ├─ Body:                                              │  │
 │  {                                                   │  │
@@ -584,7 +584,7 @@ POST-LANZAMIENTO:
 ## 🔟 MATRIZ DE DECISIONES
 
 ```
-¿Usar panel existente de Guanago.travel?
+¿Usar panel existente de guiasanandresislas.com?
 │
 ├─ ✅ SÍ porque:
 │  ├─ UI/UX ya validada

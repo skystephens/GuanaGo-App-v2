@@ -7,12 +7,14 @@
     "dev": "vite",
     "dev:server": "nodemon server.js",
     "dev:all": "concurrently \"npm run dev\" \"npm run dev:server\"",
+    "dev:mcp": "node server.js",
     "build": "vite build",
     "preview": "vite preview",
     "start": "node server.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.55.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@xyflow/react": "^12.10.1",
     "axios": "^1.13.2",
     "cors": "^2.8.6",
@@ -31,9 +33,11 @@
     "multer": "^1.4.5-lts.2",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
-    "react-i18next": "^17.0.8"
+    "react-i18next": "^17.0.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/mapbox-gl": "^3.4.1",
     "@types/node": "^22.14.0",
     "@types/react": "^19.2.15",

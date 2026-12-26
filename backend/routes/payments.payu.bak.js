@@ -14,8 +14,8 @@
  *   PAYU_TEST=1 (sandbox) | PAYU_TEST=0 (producción)
  *   AIRTABLE_API_KEY, AIRTABLE_BASE_ID
  *   BACKEND_URL=https://guanago-backend.onrender.com  ← URL del servicio Render
- *   FRONTEND_URL=https://www.guanago.travel            ← URL del frontend (botón "volver")
- *   BASE_URL=https://www.guanago.travel                ← fallback si no se definen los anteriores
+ *   FRONTEND_URL=https://app.guiasanandresislas.com            ← URL del frontend (botón "volver")
+ *   BASE_URL=https://app.guiasanandresislas.com                ← fallback si no se definen los anteriores
  */
 
 import express from 'express';
@@ -101,7 +101,7 @@ router.post('/create', async (req, res) => {
   const IS_TEST      = (process.env.PAYU_TEST          || '').trim() === '0' ? '0' : '1';
   // BACKEND_URL → URL del servicio Render (donde viven /pagar y /api/payments/webhook)
   // FRONTEND_URL → URL del frontend para redirección post-pago (opcional)
-  const BACKEND_URL  = (process.env.BACKEND_URL  || process.env.BASE_URL || 'https://www.guanago.travel').trim().replace(/\/$/, '');
+  const BACKEND_URL  = (process.env.BACKEND_URL  || process.env.BASE_URL || 'https://app.guiasanandresislas.com').trim().replace(/\/$/, '');
 
   if (!MERCHANT_ID || !API_KEY || !ACCOUNT_ID) {
     return res.status(503).json({
@@ -426,7 +426,7 @@ export function resultadoPago(req, res) {
   const estado   = STATE_MAP[transactionState] || STATE_MAP['104'];
   const monto    = TX_VALUE ? parseFloat(TX_VALUE).toLocaleString('es-CO', { minimumFractionDigits: 0 }) : '—';
   const aprobado = transactionState === '4';
-  const homeUrl  = (process.env.FRONTEND_URL || process.env.BASE_URL || 'https://www.guanago.travel');
+  const homeUrl  = (process.env.FRONTEND_URL || process.env.BASE_URL || 'https://app.guiasanandresislas.com');
   const whatsapp = 'https://wa.me/573153836043';
 
   res.send(`<!DOCTYPE html>

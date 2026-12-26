@@ -110,7 +110,7 @@
 ### Landing Pages Personalizadas
 
 Cada aliado con plan Impacto o Full Power obtiene:
-- **URL única**: guanago.travel/partner/nombre-establecimiento
+- **URL única**: guiasanandresislas.com/partner/nombre-establecimiento
 - **Diseño by tipo**: 
   - Hoteles: Galería, amenities, calendario disponibilidad
   - Restaurantes: Menú, fotos platos, horarios, promociones
@@ -258,7 +258,7 @@ Cada aliado con plan Impacto o Full Power obtiene:
 ### Flujo 2: Reserva de Turista (Completo)
 
 ```
-[Turista en guanago.travel]
+[Turista en guiasanandresislas.com]
    ↓
 1. Búsqueda
    - "Hoteles en San Andrés"
@@ -543,7 +543,7 @@ Cada aliado con plan Impacto o Full Power obtiene:
 ## 📞 CONTACTOS CLAVE
 
 **Sky Stephens** - CEO & Fundador  
-Email: sky@guanago.travel  
+Email: info@guiasai.com
 WhatsApp: [Tu número]
 
 **DSHG Sonic / Manish** - Potencial Socio Tecnológico  

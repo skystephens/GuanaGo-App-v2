@@ -447,7 +447,7 @@ imágenes y un botón de cotizar..."
 
 ### URLs Importantes:
 - Sitio actual: https://guiasanandresislas.com/agencias/
-- GuanaGO (desarrollo): https://guanago.travel
+- GuanaGO (desarrollo): https://guiasanandresislas.com
 - ANATO 2026: https://vitrinaturistica.anato.org/
 
 ### Airtable:

@@ -16,7 +16,7 @@ const LOCAL_USERS = [
   {
     id: 'local-superadmin-1',
     nombre: 'Super Admin',
-    email: 'admin@guanago.travel',
+    email: 'admin@guiasai.com',
     pin: '166400',
     rol: 'SuperAdmin',
     activo: true
@@ -24,7 +24,7 @@ const LOCAL_USERS = [
   {
     id: 'local-admin-2',
     nombre: 'Admin Dev',
-    email: 'dev@guanago.travel',
+    email: 'dev@guiasai.com',
     pin: 'test1234',
     rol: 'SuperAdmin',
     activo: true

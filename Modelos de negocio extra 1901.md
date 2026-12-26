@@ -243,7 +243,7 @@ Estás construyendo el "puente híbrido" que propusiste a DSHG Sonic: (VAMOS A H
 Para tu reunión con el socio de **DSHG Sonic**, sería muy valioso mostrar cómo el sistema de cotización interactúa con la base de datos de Airtable en tiempo real. Esto demostrará que el "sistema nervioso" de GuanaGO ya está procesando lógica compleja y solo necesita la arquitectura final para escalar masivamente hacia el 2026.
 
 ####Tengo reunion con manis un potencial aliado y cto que me envio este email.
-First off, congrats on getting GuanaGO to an advanced functional prototype stage on a modern React/Node stack under guanago.travel that’s a meaningful milestone, and it’s great to see the vision translating into a real product.
+First off, congrats on getting GuanaGO to an advanced functional prototype stage on a modern React/Node stack under guiasanandresislas.com that’s a meaningful milestone, and it’s great to see the vision translating into a real product.
 The three tracks you outlined are especially compelling:
 
 Official Islands Guide: the interactive map + planned weather alerts + curated services layer is the right foundation for becoming the “default” destination channel.
@@ -289,7 +289,7 @@ GuanaGO Travel se está lanzando como nuestro **Producto Victoria B2C** - una Pr
 - **Frontend**: React 19.2.1 + TypeScript + Vite 6.4.1
 - **Backend**: Node.js + Express 5.2.1 + Integración API Airtable
 - **Infraestructura**: PWA-ready, optimizada para conectividad móvil del Caribe
-- **Deployment**: En vivo en guanago.travel (etapa de prototipo funcional)
+- **Deployment**: En vivo en guiasanandresislas.com (etapa de prototipo funcional)
 - **Base de Datos**: 500+ socios locales mapeados en Airtable (Hoteles, Tours, Taxis, Restaurantes, Artesanos)
 
 ### Características Desarrolladas Recientemente (Enero 2026)
@@ -304,7 +304,7 @@ GuanaGO Travel se está lanzando como nuestro **Producto Victoria B2C** - una Pr
 ## 💰 MODELO DE NEGOCIO: LOS TRES FLUJOS DE INGRESOS
 
 ### Flujo 1: Ventas Directas B2C (GuanaGO Travel)
-**Target**: Turistas internacionales reservando directamente via guanago.travel
+**Target**: Turistas internacionales reservando directamente via guiasanandresislas.com
 - **Comisión**: 10-15% (vs. 20-30% cobrado por Civitatis/GetYourGuide)
 - **Ventaja**: Precios competitivos para turistas + márgenes más altos para proveedores locales
 - **Proyección de Volumen**: 500 reservas/mes para Q4 2026 (estimación conservadora basada en 200k visitantes anuales a San Andrés)
@@ -961,7 +961,7 @@ Para financiar el crecimiento sin diluir equity indefinidamente, GuanaGO impleme
    - Flyer waterproof (para la playa)
 
 3. **Partnership con Cooperativa de Taxis**
-   - 200 taxis con sticker en ventana trasera: "Reserva con GuanaGO.travel"
+   - 200 taxis con sticker en ventana trasera: "Reserva con guiasanandresislas.com"
    - Comisión: Taxista gana $5k COP por cada turista que reserve un tour via su código referido
 
 **Métrica de Éxito**: 30% de turistas que llegan escanean QR en primera semana (6000 turistas/mes * 30% = 1800 descargas)
@@ -980,7 +980,7 @@ Para financiar el crecimiento sin diluir equity indefinidamente, GuanaGO impleme
 
 - **Pauta Pagada** ($2k/mes):
   - Targeting: Personas de 25-45 años en Colombia/USA que siguen cuentas de viajes al Caribe
-  - Remarketing: Personas que visitaron guanago.travel pero no reservaron
+  - Remarketing: Personas que visitaron guiasanandresislas.com pero no reservaron
   - Ofertas flash: "24 horas para reservar Johnny Cay con 20% OFF"
 
 **Influencers Micro-Locales** ($1k/mes):
@@ -1028,7 +1028,7 @@ Para financiar el crecimiento sin diluir equity indefinidamente, GuanaGO impleme
 **Inversión**: $0 (solo tiempo de Sky/equipo)
 
 **Táctica**:
-- **Blog en guanago.travel**:
+- **Blog en guiasanandresislas.com**:
   - "10 Playas Secretas de San Andrés que Debes Visitar"
   - "Guía Completa de Precios: ¿Cuánto Cuesta Viajar a San Andrés en 2026?"
   - "Kriol Crash Course: Frases Esenciales para tu Viaje"
@@ -1220,7 +1220,7 @@ Hagamos del 2026 el año en que GuanaGO se convierte en el blueprint de cómo pe
 
 ## 📋 ANEXOS PARA LA LLAMADA
 
-1. **Demo en Vivo**: guanago.travel (credenciales a compartir)
+1. **Demo en Vivo**: guiasanandresislas.com (credenciales a compartir)
 2. **Repositorio GitHub**: [Link a compartir con NDA]
 3. **Modelo Financiero**: Proyecciones de ingresos 2026-2028 (Excel/Google Sheets)
 4. **Testimonios de Socios**: 2 hoteleros locales que han probado el panel admin

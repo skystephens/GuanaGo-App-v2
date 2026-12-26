@@ -5,6 +5,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import axios from 'axios';
+import { timingSafeEqual } from 'node:crypto';
+import { handleMcpRequest } from './backend/mcp/server.js';
 
 // Import routes
 import authRoutes from './backend/routes/auth.js';
@@ -66,6 +68,49 @@ app.use(cors({ origin: config.corsOrigin }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(requestLogger);
+
+// ==================== MCP SERVER ====================
+app.post('/mcp', (req, res) => {
+  const configuredToken = process.env.MCP_AUTH_TOKEN?.trim();
+  if (!configuredToken) {
+    return res.status(503).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'MCP_AUTH_TOKEN is not configured' },
+      id: null,
+    });
+  }
+
+  const expected = Buffer.from(configuredToken, 'utf8');
+  const authorization = req.get('authorization') || '';
+  const bearerMatch = authorization.match(/^Bearer\s+(.+)$/i);
+  const bearerToken = Buffer.from(bearerMatch?.[1]?.trim() || '', 'utf8');
+  const apiKey = Buffer.from((req.get('x-api-key') || '').trim(), 'utf8');
+  const bearerMatches = bearerToken.length === expected.length && timingSafeEqual(bearerToken, expected);
+  const apiKeyMatches = apiKey.length === expected.length && timingSafeEqual(apiKey, expected);
+
+  if (!bearerMatches && !apiKeyMatches) {
+    return res.status(401).json({
+      jsonrpc: '2.0',
+      error: { code: -32001, message: 'Unauthorized MCP server' },
+      id: null,
+    });
+  }
+
+  return handleMcpRequest(req, res);
+});
+console.log('✅ Endpoint MCP registrado en POST /mcp');
+
+app.get('/mcp', (_req, res) => res.status(405).json({
+  jsonrpc: '2.0',
+  error: { code: -32000, message: 'Method not allowed. Use POST.' },
+  id: null,
+}));
+
+app.delete('/mcp', (_req, res) => res.status(405).json({
+  jsonrpc: '2.0',
+  error: { code: -32000, message: 'Method not allowed. Use POST.' },
+  id: null,
+}));
 
 // Proxy de Airtable para GuiaSAI-B2B (reemplaza proxy.php de WordPress).
 // DEBE ir ANTES de express.static: el build del B2B copia public/api/proxy.php a
@@ -281,8 +326,14 @@ app.get('/aliado/:slug', (req, res) =>
 // ==================== SPA FALLBACK ====================
 // Servir index.html para cualquier ruta no API (GuanaGO)
 app.use((req, res, next) => {
-  // No aplicar fallback a rutas de API
-  if (req.path.startsWith('/api/')) {
+  // The SPA shell is only for browser navigation, never API or MCP requests.
+  if (
+    req.method !== 'GET' ||
+    req.path === '/api' ||
+    req.path.startsWith('/api/') ||
+    req.path === '/mcp' ||
+    req.path.startsWith('/mcp/')
+  ) {
     return next();
   }
 

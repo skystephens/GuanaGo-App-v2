@@ -766,7 +766,7 @@ class PartnersController {
         return res.status(404).json({ error: 'Partner no encontrado' });
       }
 
-      const qrUrl = `https://guanago.travel/p/${partner.id}`;
+      const qrUrl = `https://guiasanandresislas.com/p/${partner.id}`;
       const qrCode = await QRCode.toDataURL(qrUrl);
 
       res.json({
@@ -874,7 +874,7 @@ class EmailService {
         html: `
           <h2>¡Bienvenido ${businessName}!</h2>
           <p>Tu cuenta ha sido aprobada. Ya puedes acceder a tu panel de control.</p>
-          <p><a href="https://socios.guanago.travel/login">Acceder a mi panel</a></p>
+          <p><a href="https://app.guiasanandresislas.com/login">Acceder a mi panel</a></p>
           <p>GuanaGO Team</p>
         `
       });
@@ -920,7 +920,7 @@ class EmailService {
           <h2>Pago de Comisiones Procesado</h2>
           <p>Hemos transferido <strong>$${amount.toLocaleString('es-CO')}</strong> a tu cuenta.</p>
           <p>Período: ${period}</p>
-          <p><a href="https://socios.guanago.travel/payouts">Ver detalles</a></p>
+          <p><a href="https://app.guiasanandresislas.com/payouts">Ver detalles</a></p>
         `
       });
 

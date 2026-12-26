@@ -249,7 +249,7 @@ const SistemaTab: React.FC = () => {
 
     // Check 2: Backend Render
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'https://www.guanago.travel';
+      const apiUrl = import.meta.env.VITE_API_URL || 'https://app.guiasanandresislas.com';
       const t0 = Date.now();
       const res = await fetch(`${apiUrl}/health`, { signal: AbortSignal.timeout(6000) });
       const ms  = Date.now() - t0;
@@ -487,7 +487,7 @@ const MetricasTab: React.FC = () => {
         <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-4">Ecosistema GuiaSAI</p>
         <div className="space-y-2">
           {[
-            { nombre: 'GuanaGO',      url: 'guanago.travel',   estado: 'production', desc: 'App B2C turismo' },
+            { nombre: 'GuanaGO',      url: 'guiasanandresislas.com',   estado: 'production', desc: 'App B2C turismo' },
             { nombre: 'GuiaSAI B2B',  url: 'guiasai.com',      estado: 'production', desc: 'Portal agencias' },
             { nombre: 'Trade Dashboard', url: 'local',         estado: 'local',      desc: 'Crypto personal' },
             { nombre: 'IglesiaTAFE',  url: 'local',            estado: 'dev',        desc: 'Ministerio digital' },

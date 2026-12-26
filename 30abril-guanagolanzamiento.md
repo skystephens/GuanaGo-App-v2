@@ -229,7 +229,7 @@ const pendingPayments = new Map();  // vive en RAM
 ```
 
 Render.com en free tier duerme el servidor cuando no hay tráfico. Cuando el servidor se reinicia, ese `Map` se vacía. Flujo roto:
-1. Sky genera el link → `pagoUrl = guanago.travel/pagar/{referenceCode}`
+1. Sky genera el link → `pagoUrl = guiasanandresislas.com/pagar/{referenceCode}`
 2. Servidor se reinicia (segundos o minutos después por inactividad)
 3. Cliente hace click en el link → servidor busca `referenceCode` en el Map → no existe → muestra "Link expirado"
 

@@ -8,7 +8,7 @@
 
 ## 🎯 Objetivo
 
-Crear un **backend unificado para socios/aliados locales** (restaurantes, alojamientos, comercios, servicios) que reutilice la estructura del panel actual de Guanago.travel PWA, permitiendo que estos aliados:
+Crear un **backend unificado para socios/aliados locales** (restaurantes, alojamientos, comercios, servicios) que reutilice la estructura del panel actual de guiasanandresislas.com PWA, permitiendo que estos aliados:
 
 1. ✅ Gestionen sus establecimientos
 2. ✅ Administren sus productos/servicios
@@ -239,7 +239,7 @@ Aliado ve "Producto Publicado ✅"
 
 ## 📱 UI/UX - Panel de Control
 
-Reutiliza componentes de Guanago.travel:
+Reutiliza componentes de guiasanandresislas.com:
 
 ```
 ┌─────────────────────────────────┐
@@ -372,12 +372,12 @@ GUIASAI_API_BASE_URL=https://guiasai.com/api/v1
 # Emails
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=socios@guanago.travel
+SMTP_USER=info@guiasai.com
 SMTP_PASS=app_password_here
-SMTP_FROM=GuanaGO Socios <socios@guanago.travel>
+SMTP_FROM=GuanaGO Socios <info@guiasai.com>
 
 # CORS
-CORS_ORIGIN=https://socios.guanago.travel,https://guanago.travel
+CORS_ORIGIN=https://app.guiasanandresislas.com,https://guiasanandresislas.com
 
 # AWS S3 (imágenes)
 AWS_S3_BUCKET=guanago-partners

@@ -292,12 +292,12 @@ MAKE_GUIASAI_SYNC=https://hook.make.com/xxxxx
 # Email
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=noreply@guanago.travel
+SMTP_USER=info@guiasai.com
 SMTP_PASS=app_password_here
-SMTP_FROM=GuanaGO Socios <noreply@guanago.travel>
+SMTP_FROM=GuanaGO Socios <info@guiasai.com>
 
 # CORS
-CORS_ORIGIN=http://localhost:3000,https://guanago.travel,https://portal-socios.guanago.travel
+CORS_ORIGIN=http://localhost:3000,https://guiasanandresislas.com,https://app.guiasanandresislas.com
 
 # AWS S3 (para imágenes)
 AWS_S3_BUCKET=guanago-partners
@@ -678,7 +678,7 @@ router.get('/qr-code', authMiddleware, async (req, res) => {
     }
 
     const partner = records[0].fields;
-    const qrUrl = `https://guanago.travel/p/${partner.id}`;
+    const qrUrl = `https://guiasanandresislas.com/p/${partner.id}`;
 
     // Generar QR
     const qrCode = await QRCode.toDataURL(qrUrl);
