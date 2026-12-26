@@ -50,8 +50,86 @@ const MOCK_MUSIC_EVENTS = [
   }
 ];
 
-const isMakeConfigured = () => {
-  return config.makeWebhooks.services && !config.makeWebhooks.services.includes('YOUR_');
+const fetchServicesFromAirtable = async (includeUnpublishedFlag) => {
+  const { apiKey, baseId } = config.airtable;
+  if (!apiKey || !baseId) {
+    throw new Error('Airtable no configurado para el catálogo de servicios');
+  }
+
+  const records = [];
+  let offset;
+  do {
+    const url = new URL(`https://api.airtable.com/v0/${baseId}/${encodeURIComponent('ServiciosTuristicos_SAI')}`);
+    url.searchParams.set('pageSize', '100');
+    if (offset) url.searchParams.set('offset', offset);
+
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) {
+      const detail = (await response.text().catch(() => '')).slice(0, 200);
+      throw new Error(`Airtable respondió con status ${response.status}${detail ? `: ${detail}` : ''}`);
+    }
+
+    const data = await response.json();
+    records.push(...(data.records || []));
+    offset = data.offset;
+  } while (offset);
+
+  return records
+    .filter((record) => includeUnpublishedFlag || record.fields?.Publicado === true)
+    .map((record) => {
+      const fields = record.fields || {};
+      const title = fields.Servicio || fields['Nombre alternativo'] || fields.Nombre || '';
+      const serviceType = fields['Tipo de Servicio'] || 'Tour';
+      const normalizedType = serviceType.toLowerCase();
+      const category = normalizedType.includes('hotel') || normalizedType.includes('alojamiento')
+        ? 'hotel'
+        : normalizedType.includes('taxi') || normalizedType.includes('traslado')
+          ? 'taxi'
+          : normalizedType.includes('paquete')
+            ? 'package'
+            : 'tour';
+      const rawImage = fields.ImagenWP || fields.Imagen || fields.Foto || '';
+      const image = typeof rawImage === 'string'
+        ? rawImage.split(',').map((url) => url.trim()).find((url) => url.startsWith('http')) || ''
+        : Array.isArray(rawImage)
+          ? rawImage[0]?.url || ''
+          : '';
+      const price = Number(String(
+        fields.Precio_B2C ||
+        fields['Precio B2C'] ||
+        fields['Precio actualizado'] ||
+        fields.Precio_GuanaGO ||
+        fields.Precio ||
+        0
+      ).replace(/[^0-9.]/g, '')) || 0;
+      const description = fields.Descripcion || fields.Itinerario || '';
+
+      return {
+        id: record.id,
+        title,
+        name: title,
+        nombre: title,
+        category,
+        categoria: category,
+        type: serviceType,
+        tipo: serviceType,
+        description,
+        descripcion: description,
+        price,
+        precio: price,
+        image,
+        publicado: fields.Publicado === true,
+        featured: fields.Destacado === true,
+        destacado: fields.Destacado === true,
+        duration: fields.Duracion || fields.Duración || '',
+        capacity: Number(fields.Capacidad) || null,
+        location: fields.Ubicacion || 'San Andrés',
+      };
+    })
+    .filter((service) => service.title);
 };
 
 /**
@@ -74,36 +152,36 @@ export const getServices = async (req, res, next) => {
         source: 'rimm-internal'
       });
     }
-    
-    // Si Make no está configurado, devolver datos mock
-    if (!isMakeConfigured()) {
-      console.log('⚠️ Make webhook no configurado, usando datos mock para services');
-      const filteredMock = includeUnpublishedFlag ? MOCK_SERVICES : MOCK_SERVICES.filter(s => s.publicado !== false);
-      return res.json({
-        success: true,
-        data: filteredMock,
-        total: filteredMock.length,
-        source: 'mock'
-      });
+
+    const services = await fetchServicesFromAirtable(includeUnpublishedFlag);
+    let filteredServices = services;
+    if (category && category !== 'all') {
+      filteredServices = filteredServices.filter((service) =>
+        service.category === category.toLowerCase() ||
+        service.type.toLowerCase().includes(category.toLowerCase())
+      );
+    }
+    if (featured !== undefined) {
+      filteredServices = filteredServices.filter((service) => service.featured === (featured === 'true'));
+    }
+    if (search) {
+      const searchTerm = search.toLowerCase();
+      filteredServices = filteredServices.filter((service) =>
+        service.title.toLowerCase().includes(searchTerm) ||
+        service.description.toLowerCase().includes(searchTerm) ||
+        service.type.toLowerCase().includes(searchTerm)
+      );
     }
 
-    const result = await makeRequest(
-      config.makeWebhooks.services,
-      {
-        action: 'list',
-        filters: { category, featured, search, includeUnpublished: includeUnpublishedFlag }
-      },
-      'GET_SERVICES'
-    );
-
-    res.json({
+    return res.json({
       success: true,
-      data: result.services || [],
-      total: result.total || 0
+      data: filteredServices,
+      total: filteredServices.length,
+      source: 'airtable',
     });
   } catch (error) {
-    // Si falla Make, devolver datos mock
-    console.log('⚠️ Error con Make, usando datos mock:', error.message);
+    // Make is intentionally not used for reads; on Airtable failure, keep a safe published-only fallback.
+    console.warn('⚠️ Error leyendo servicios desde Airtable, usando fallback local:', error.message);
     const filteredMock = includeUnpublishedFlag ? MOCK_SERVICES : MOCK_SERVICES.filter(s => s.publicado !== false);
     res.json({
       success: true,
