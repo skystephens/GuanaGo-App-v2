@@ -12,7 +12,7 @@ Actualizar este archivo cada vez que se cree una tabla nueva o cambie el propós
 | **CotizacionesGG** | `tblNSEeP3MttNNDuT` | La cotización en sí: cliente, fechas, pax, precio total, `Etapa_CRM` (pipeline de ventas), `Estado` (Borrador/Enviada/Aceptada/Rechazada), `Numero_Reserva` tras pago. |
 | **Cotizaciones_Items** | `tblU0eA9kxyXhK49t` | **Cada línea/servicio dentro de una cotización** (hoteles, tours, vuelos, ítems libres). Se vincula a `CotizacionesGG` por `ID CotizacionGG`. ⚠️ Ya tiene 268+ registros — cualquier fetch nuevo sobre esta tabla debe paginar. |
 | **PagosTemporales** | `tblvJME0wM9uWPNzl` | Links de pago Wompi/PayU pendientes, con expiración 24h. Reemplaza el `Map` en memoria que se perdía al reiniciar Render. |
-| **Pagos** | `tblYzz6SUbFIfZ5Na` | Registro de pagos ya confirmados, vinculado a `Reservas`. |
+| **Pagos** | `tblYzz6SUbFIfZ5Na` | Registro de pagos ya confirmados, vinculado a `Reservas`; requiere el campo de texto `Transaction_ID` para idempotencia de webhooks Wompi. |
 | **Reservas** | `tbl1UJGW7vQ4W0D0G` | Reservas confirmadas de usuarios (modelo más antiguo/paralelo a CotizacionesGG). |
 
 ## 🏨 Catálogo de servicios (lo que se vende)

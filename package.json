@@ -9,6 +9,7 @@
     "dev:all": "concurrently \"npm run dev\" \"npm run dev:server\"",
     "dev:mcp": "node server.js",
     "build": "vite build",
+    "test": "node --test tests/security-hardening.test.mjs",
     "preview": "vite preview",
     "start": "node server.js"
   },

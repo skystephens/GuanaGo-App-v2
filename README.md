@@ -207,7 +207,7 @@ PORT=3000
 ```
 
 ### Error de CORS
-Verificar `CORS_ORIGIN` en `.env`
+Configurar `CORS_ORIGIN` como una lista separada por comas de orígenes HTTP(S) explícitos (por ejemplo, `https://guiasanandresislas.com,https://app.guiasanandresislas.com`). No se admiten comodines.
 
 ### Webhooks no responden
 1. Verificar que los escenarios estén activos en Make.com
