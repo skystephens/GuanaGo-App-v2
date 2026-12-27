@@ -1,6 +1,32 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+const defaultCorsOrigins = process.env.NODE_ENV === 'production'
+  ? ['https://guiasanandresislas.com', 'https://app.guiasanandresislas.com']
+  : [
+      'https://guiasanandresislas.com',
+      'https://app.guiasanandresislas.com',
+      'http://localhost:3000',
+      'http://localhost:5173',
+    ];
+const corsOrigins = (process.env.CORS_ORIGIN || defaultCorsOrigins.join(','))
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+if (corsOrigins.some((origin) => {
+  try {
+    const parsed = new URL(origin);
+    return origin.includes('*') ||
+      !['http:', 'https:'].includes(parsed.protocol) ||
+      parsed.origin !== origin;
+  } catch {
+    return true;
+  }
+})) {
+  throw new Error('CORS_ORIGIN must contain explicit HTTP(S) origins; wildcard origins are not allowed');
+}
+
 export const config = {
   port: process.env.PORT || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -42,7 +68,7 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET || 'your-secret-key-change-in-production',
   
   // CORS
-  corsOrigin: process.env.CORS_ORIGIN || '*',
+  corsOrigins,
 
   // Feature flags / switches
   featureFlags: {

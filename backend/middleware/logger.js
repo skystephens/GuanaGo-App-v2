@@ -5,10 +5,15 @@ export const requestLogger = (req, res, next) => {
   const start = Date.now();
   
   res.on('finish', () => {
-    const duration = Date.now() - start;
-    const timestamp = new Date().toISOString();
-    
-    console.log(`[${timestamp}] ${req.method} ${req.originalUrl} - ${res.statusCode} (${duration}ms)`);
+    console.info(JSON.stringify({
+      audit: true,
+      event: 'http_request_completed',
+      method: req.method,
+      route: req.route?.path ? `${req.baseUrl}${req.route.path}` : undefined,
+      status: res.statusCode,
+      duration_ms: Date.now() - start,
+      timestamp: new Date().toISOString(),
+    }));
   });
 
   next();

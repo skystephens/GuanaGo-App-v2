@@ -6,15 +6,24 @@ import * as z from 'zod/v4';
 
 const READ_ONLY_API_PATHS = [
   /^\/api\/health$/,
-  /^\/api\/services(?:\/[^/]+)?$/,
-  /^\/api\/directory(?:\/categories|\/slug\/[^/]+|\/[^/]+)?$/,
-  /^\/api\/reservations\/all$/,
-  /^\/api\/reservations\/vouchers(?:\/civitatis-servicios|\/[^/]+)?$/,
+  /^\/api\/services(?:\/[A-Za-z0-9_-]+)?$/,
+  /^\/api\/directory(?:\/categories|\/slug\/[A-Za-z0-9_-]+|\/[A-Za-z0-9_-]+)?$/,
   /^\/api\/accommodations\/catalog$/,
   /^\/api\/cowork\/(?:catalogo-b2b|catalogo-completo)$/,
   /^\/api\/paquetes-internacionales$/,
   /^\/api\/taxis(?:\/rates)?$/,
 ];
+
+const ADMIN_RESERVATIONS_PATH = '/api/reservations/all';
+
+export function isAllowedReadOnlyPath(path) {
+  return !path.includes('%') &&
+    !path.includes('?') &&
+    !path.includes('#') &&
+    !path.includes('\\') &&
+    !path.includes('//') &&
+    READ_ONLY_API_PATHS.some((allowedPath) => allowedPath.test(path));
+}
 
 function textResult(value, isError = false) {
   return {
@@ -32,8 +41,14 @@ async function apiRequest(baseUrl, method, path, {
   authorization,
   allowReadOnlyPost = false,
   allowWrite = false,
+  allowAdminReservations = false,
 } = {}) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const isAuthorizedAdminReservations =
+    allowAdminReservations &&
+    method === 'GET' &&
+    normalizedPath === ADMIN_RESERVATIONS_PATH &&
+    /^Bearer\s+\S+$/i.test(authorization || '');
   const isApprovedReadOnlyPost =
     allowReadOnlyPost &&
     method === 'POST' &&
@@ -42,25 +57,50 @@ async function apiRequest(baseUrl, method, path, {
     allowWrite &&
     method === 'POST' &&
     ['/api/reservations', '/api/chatbot/message'].includes(normalizedPath);
-  if (!isApprovedReadOnlyPost &&
+  if (!isAuthorizedAdminReservations &&
+      !isApprovedReadOnlyPost &&
       !isApprovedWrite &&
-      (method !== 'GET' || !READ_ONLY_API_PATHS.some((allowedPath) => allowedPath.test(normalizedPath)))) {
+      (method !== 'GET' || !isAllowedReadOnlyPath(normalizedPath))) {
     throw new Error('api_request is limited to GET requests on approved read-only API paths');
   }
 
   const headers = {};
   if (authorization) headers.Authorization = authorization;
 
-  const response = await axios({
-    baseURL: baseUrl,
-    url: normalizedPath,
+  let response;
+  try {
+    response = await axios({
+      baseURL: baseUrl,
+      url: normalizedPath,
+      method,
+      params: query,
+      data: body,
+      headers,
+      timeout: 30000,
+      validateStatus: () => true,
+    });
+  } catch (error) {
+    console.info(JSON.stringify({
+      audit: true,
+      service: 'mcp',
+      event: 'api_request_failed',
+      method,
+      path: normalizedPath,
+      error_type: error?.name || 'Error',
+      timestamp: new Date().toISOString(),
+    }));
+    throw error;
+  }
+
+  console.info(JSON.stringify({
+    audit: true,
+    service: 'mcp',
+    event: 'api_request_completed',
     method,
-    params: query,
-    data: body,
-    headers,
-    timeout: 30000,
-    validateStatus: () => true,
-  });
+    path: normalizedPath,
+    status: response.status,
+    timestamp: new Date().toISOString(),
+  }));
 
   return {
     status: response.status,
@@ -125,12 +165,15 @@ export function createMcpServer(baseUrl, { allowWrite = process.env.MCP_ALLOW_WR
   );
 
   server.registerTool('list_reservations', {
-    description: 'List all reservations. Typically requires an admin JWT.',
+    description: 'List all reservations. Requires a Bearer JWT with an admin role.',
     inputSchema: {
-      authorization: z.string().min(1),
+      authorization: z.string().regex(/^Bearer\s+\S+$/i, 'A Bearer admin JWT is required'),
     },
   }, async ({ authorization }) =>
-    textResult(await apiRequest(baseUrl, 'GET', '/api/reservations/all', { authorization }))
+    textResult(await apiRequest(baseUrl, 'GET', ADMIN_RESERVATIONS_PATH, {
+      authorization,
+      allowAdminReservations: true,
+    }))
   );
 
   if (allowWrite) {
@@ -162,15 +205,14 @@ export function createMcpServer(baseUrl, { allowWrite = process.env.MCP_ALLOW_WR
       method: z.literal('GET'),
       path: z.string().min(1),
       query: z.record(z.string(), z.unknown()).optional(),
-      body: z.record(z.string(), z.unknown()).optional(),
       authorization: z.string().optional(),
     },
-  }, async ({ method, path, query, body, authorization }) => {
+  }, async ({ method, path, query, authorization }) => {
     try {
-      return textResult(await apiRequest(baseUrl, method, path, { query, body, authorization }));
+      return textResult(await apiRequest(baseUrl, method, path, { query, authorization }));
     } catch (error) {
       return textResult({
-        error: error.message,
+        error: error?.message || 'API request failed',
       }, true);
     }
   });
@@ -192,7 +234,13 @@ export async function handleMcpRequest(req, res) {
       server.close();
     });
   } catch (error) {
-    console.error('[MCP] Error handling request:', error);
+    console.error(JSON.stringify({
+      audit: true,
+      service: 'mcp',
+      event: 'request_failed',
+      error_type: error?.name || 'Error',
+      timestamp: new Date().toISOString(),
+    }));
     if (!res.headersSent) {
       res.status(500).json({
         jsonrpc: '2.0',

@@ -5,7 +5,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import axios from 'axios';
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { handleMcpRequest } from './backend/mcp/server.js';
 
 // Import routes
@@ -50,6 +50,7 @@ import { config } from './backend/config.js';
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = config.port;
@@ -64,15 +65,95 @@ if (fs.existsSync(distPath)) {
 }
 
 // ==================== MIDDLEWARE ====================
-app.use(cors({ origin: config.corsOrigin }));
+const allowedCorsOrigins = new Set(config.corsOrigins);
+app.use(cors({
+  origin: (origin, callback) => callback(null, !origin || allowedCorsOrigins.has(origin)),
+  credentials: true,
+  maxAge: 600,
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(requestLogger);
 
 // ==================== MCP SERVER ====================
-app.post('/mcp', (req, res) => {
+const MCP_RATE_WINDOW_MS = 60_000;
+const MCP_RATE_LIMIT = 60;
+const mcpRateLimits = new Map();
+let mcpRateLimitChecks = 0;
+
+function auditMcp(event, fields = {}) {
+  console.info(JSON.stringify({
+    audit: true,
+    service: 'mcp',
+    event,
+    timestamp: new Date().toISOString(),
+    ...fields,
+  }));
+}
+
+function digest(value) {
+  return createHash('sha256').update(value).digest('hex').slice(0, 16);
+}
+
+function consumeMcpRateLimit(key, now) {
+  const bucket = mcpRateLimits.get(key);
+  if (!bucket || now - bucket.startedAt >= MCP_RATE_WINDOW_MS) {
+    mcpRateLimits.set(key, { startedAt: now, count: 1 });
+    return true;
+  }
+
+  bucket.count += 1;
+  return bucket.count <= MCP_RATE_LIMIT;
+}
+
+function mcpRateLimit(req, res, next) {
+  const now = Date.now();
+  const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+  const configuredToken = process.env.MCP_AUTH_TOKEN?.trim();
+  const authorization = req.get('authorization') || '';
+  const bearerMatch = authorization.match(/^Bearer\s+(.+)$/i);
+  const expected = Buffer.from(configuredToken || '', 'utf8');
+  const suppliedTokens = [
+    bearerMatch?.[1]?.trim(),
+    (req.get('x-api-key') || '').trim(),
+  ].filter(Boolean).map((token) => Buffer.from(token, 'utf8'));
+  const tokenMatches = Boolean(configuredToken) && suppliedTokens.some((supplied) =>
+    supplied.length === expected.length && timingSafeEqual(supplied, expected)
+  );
+
+  const ipAllowed = consumeMcpRateLimit(`ip:${clientIp}`, now);
+  const tokenAllowed = !tokenMatches ||
+    consumeMcpRateLimit(`token:${digest(configuredToken)}`, now);
+
+  mcpRateLimitChecks += 1;
+  if (mcpRateLimitChecks % 256 === 0 || mcpRateLimits.size > 10_000) {
+    for (const [key, bucket] of mcpRateLimits) {
+      if (now - bucket.startedAt >= MCP_RATE_WINDOW_MS) mcpRateLimits.delete(key);
+    }
+    while (mcpRateLimits.size > 10_000) {
+      mcpRateLimits.delete(mcpRateLimits.keys().next().value);
+    }
+  }
+
+  if (!ipAllowed || !tokenAllowed) {
+    auditMcp('rate_limited', {
+      scope: !ipAllowed ? 'ip' : 'token',
+    });
+    res.setHeader('Retry-After', '60');
+    return res.status(429).json({
+      jsonrpc: '2.0',
+      error: { code: -32005, message: 'MCP rate limit exceeded' },
+      id: null,
+    });
+  }
+
+  next();
+}
+
+app.post('/mcp', mcpRateLimit, (req, res) => {
   const configuredToken = process.env.MCP_AUTH_TOKEN?.trim();
   if (!configuredToken) {
+    auditMcp('authentication_unavailable');
     return res.status(503).json({
       jsonrpc: '2.0',
       error: { code: -32000, message: 'MCP_AUTH_TOKEN is not configured' },
@@ -89,6 +170,7 @@ app.post('/mcp', (req, res) => {
   const apiKeyMatches = apiKey.length === expected.length && timingSafeEqual(apiKey, expected);
 
   if (!bearerMatches && !apiKeyMatches) {
+    auditMcp('authentication_failed');
     return res.status(401).json({
       jsonrpc: '2.0',
       error: { code: -32001, message: 'Unauthorized MCP server' },
@@ -96,6 +178,11 @@ app.post('/mcp', (req, res) => {
     });
   }
 
+  res.on('finish', () => {
+    auditMcp('request_completed', {
+      status: res.statusCode,
+    });
+  });
   return handleMcpRequest(req, res);
 });
 console.log('✅ Endpoint MCP registrado en POST /mcp');

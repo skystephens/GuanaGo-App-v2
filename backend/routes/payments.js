@@ -50,6 +50,19 @@ function sha256(str) {
   return crypto.createHash('sha256').update(str).digest('hex');
 }
 
+const inFlightTransactions = new Map();
+
+function auditPayment(event, fields = {}) {
+  console.info(JSON.stringify({
+    audit: true,
+    service: 'payments',
+    provider: 'wompi',
+    event,
+    timestamp: new Date().toISOString(),
+    ...fields,
+  }));
+}
+
 // ─── Airtable — persistencia de pagos temporales ──────────────────────────────
 const PAGOS_TABLE = 'PagosTemporales';
 
@@ -260,6 +273,12 @@ router.get('/:referenceCode', async (req, res) => {
 // ─── POST /api/payments/webhook — eventos de Wompi ────────────────────────────
 // Configurar en el dashboard Wompi: URL de eventos = {BACKEND_URL}/api/payments/webhook
 router.post('/webhook', express.json(), async (req, res) => {
+  const { eventsSecret } = wompiEnv();
+  if (!eventsSecret) {
+    auditPayment('rejected', { reason: 'events_secret_unconfigured' });
+    return res.status(503).send('Webhook verification is not configured');
+  }
+
   const evento = req.body || {};
   const tx = evento?.data?.transaction;
 
@@ -267,24 +286,30 @@ router.post('/webhook', express.json(), async (req, res) => {
     return res.status(200).send('OK'); // evento no relevante — confirmar recepción
   }
 
-  console.log('💳 Wompi webhook:', { reference: tx.reference, status: tx.status, amount: tx.amount_in_cents });
-
   // ── Validar firma del evento ──
   // checksum = SHA256(concat(valores de signature.properties en orden) + timestamp + EVENTS_SECRET)
-  const { eventsSecret } = wompiEnv();
-  if (eventsSecret) {
-    const props     = evento?.signature?.properties || [];
-    const checksum  = evento?.signature?.checksum || '';
-    const timestamp = evento?.timestamp;
-    const getPath   = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), evento.data);
-    const concat    = props.map(p => String(getPath(evento.data, p) ?? '')).join('');
-    const expected  = sha256(`${concat}${timestamp}${eventsSecret}`);
-    if (checksum.toLowerCase() !== expected.toLowerCase()) {
-      console.warn('⚠️ Wompi webhook firma inválida. Recibida:', checksum, '| Esperada:', expected);
-      return res.status(400).send('Invalid signature');
-    }
-  } else {
-    console.warn('⚠️ WOMPI_EVENTS_SECRET no configurado — webhook aceptado SIN validar firma');
+  const props = evento?.signature?.properties;
+  const checksum = String(evento?.signature?.checksum || '').toLowerCase();
+  const timestamp = evento?.timestamp;
+  if (
+    !Array.isArray(props) ||
+    props.length === 0 ||
+    !props.every((propertyPath) => typeof propertyPath === 'string' && propertyPath.length > 0) ||
+    !timestamp ||
+    !/^[a-f0-9]{64}$/.test(checksum)
+  ) {
+    auditPayment('rejected', { reason: 'invalid_signature_payload' });
+    return res.status(400).send('Invalid signature');
+  }
+  const getPath = (obj, propertyPath) =>
+    propertyPath.split('.').reduce((value, key) => value == null ? value : value[key], evento.data);
+  const signedValues = props.map((propertyPath) => String(getPath(evento.data, propertyPath) ?? '')).join('');
+  const expected = sha256(`${signedValues}${timestamp}${eventsSecret}`);
+  const checksumBuffer = Buffer.from(checksum, 'utf8');
+  const expectedBuffer = Buffer.from(expected, 'utf8');
+  if (checksumBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(checksumBuffer, expectedBuffer)) {
+    auditPayment('rejected', { reason: 'invalid_signature' });
+    return res.status(400).send('Invalid signature');
   }
 
   // ── Mapear estado ──
@@ -297,88 +322,140 @@ router.post('/webhook', express.json(), async (req, res) => {
   };
   const estadoNuevo = ESTADO_MAP[tx.status] || `Estado ${tx.status}`;
   const valorCOP    = (tx.amount_in_cents || 0) / 100;
-  console.log(`✅ ${tx.reference} → ${estadoNuevo}`);
+  auditPayment('verified', { status: estadoNuevo });
 
   // Extraer cotizacionId de referenceCode "GG-{id}-{timestamp}"
   const match    = (tx.reference || '').match(/^GG-(.+)-\d+$/);
   const entityId = match?.[1];
 
   if (entityId && tx.status === 'APPROVED') {
-    const AT_KEY  = process.env.AIRTABLE_API_KEY;
-    const AT_BASE = process.env.AIRTABLE_BASE_ID || 'appiReH55Qhrbv4Lk';
-    const AT_HDR  = { 'Authorization': `Bearer ${AT_KEY}`, 'Content-Type': 'application/json' };
-    const AT      = (table) => `https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(table)}`;
-
-    // Número de reserva: GG-{año}-{últimos 4 del transaction id}
-    const year       = new Date().getFullYear();
-    const txSuffix   = (tx.id || Date.now().toString()).slice(-4).toUpperCase();
-    const numReserva = `GG-${year}-${txSuffix}`;
-
-    // 1. Actualizar CotizacionesGG (campos PayU_* reutilizados para Wompi — ver nota arriba)
-    try {
-      await fetch(`${AT('CotizacionesGG')}/${entityId}`, {
-        method: 'PATCH',
-        headers: AT_HDR,
-        body: JSON.stringify({
-          fields: {
-            'Estado':              'Pagado',
-            'PayU_Reference':      tx.reference,
-            'PayU_Transaction_ID': tx.id || '',
-            'Valor_Pagado':        valorCOP,
-            'Numero_Reserva':      numReserva,
-            'Etapa_CRM':           'Ganado',
-          },
-        }),
-      });
-      console.log(`✅ CotizacionesGG/${entityId} → Pagado · Reserva ${numReserva}`);
-    } catch (err) {
-      console.error('❌ CotizacionesGG update error:', err.message);
+    if (!tx.id || !/^[A-Za-z0-9_-]{1,128}$/.test(tx.id)) {
+      auditPayment('rejected', { reason: 'invalid_transaction_id' });
+      return res.status(400).send('Invalid transaction ID');
     }
 
-    // 2. Crear registro en tabla Pagos
-    try {
-      await fetch(AT('Pagos'), {
-        method: 'POST',
-        headers: AT_HDR,
-        body: JSON.stringify({
-          fields: {
-            'ID':          numReserva,
-            'Monto':       valorCOP,
-            'Metodo_Pago': tx.payment_method_type || 'Wompi',
-            'Estado':      'Completado',
-            'Fecha_Pago':  new Date().toISOString(),
-            'Referencia':  tx.reference,
-          },
-        }),
-      });
-      console.log(`✅ Pago registrado en tabla Pagos: ${numReserva}`);
-    } catch (err) {
-      console.error('❌ Pagos create error:', err.message);
+    const inFlight = inFlightTransactions.get(tx.id);
+    if (inFlight) {
+      try {
+        await inFlight;
+        auditPayment('duplicate', { transaction_hash: sha256(tx.id).slice(0, 16) });
+        return res.status(200).send('OK');
+      } catch {
+        return res.status(500).send('Payment processing failed');
+      }
     }
 
-    // 3. Disparar webhook Make (email + Google Drive) — mismo payload que antes
-    const MAKE_WEBHOOK_PAGOS = process.env.MAKE_WEBHOOK_PAGOS;
-    if (MAKE_WEBHOOK_PAGOS) {
-      fetch(MAKE_WEBHOOK_PAGOS, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cotizacion_id:   entityId,
-          reference_sale:  tx.reference,
-          transaction_id:  tx.id || '',
-          valor:           valorCOP,
-          moneda:          tx.currency || 'COP',
-          metodo_pago:     tx.payment_method_type || 'Wompi',
-          email_comprador: tx.customer_email || '',
-          numero_reserva:  numReserva,
-          fecha_pago:      new Date().toISOString(),
-        }),
-      }).catch(e => console.error('⚠️ Make webhook pagos error:', e.message));
+    const processing = processApprovedPayment(tx, entityId, valorCOP);
+    inFlightTransactions.set(tx.id, processing);
+    try {
+      const wasDuplicate = await processing;
+      auditPayment(wasDuplicate ? 'duplicate' : 'processed', {
+        transaction_hash: sha256(tx.id).slice(0, 16),
+      });
+      return res.status(200).send('OK');
+    } catch (error) {
+      auditPayment('processing_failed', {
+        transaction_hash: sha256(tx.id).slice(0, 16),
+        error_type: error?.name || 'Error',
+      });
+      return res.status(500).send('Payment processing failed');
+    } finally {
+      inFlightTransactions.delete(tx.id);
     }
   }
 
   res.status(200).send('OK');
 });
+
+async function processApprovedPayment(tx, entityId, valorCOP) {
+  const airtableKey = process.env.AIRTABLE_API_KEY;
+  const airtableBase = process.env.AIRTABLE_BASE_ID || 'appiReH55Qhrbv4Lk';
+  if (!airtableKey) throw new Error('AIRTABLE_API_KEY is not configured');
+
+  const headers = {
+    Authorization: `Bearer ${airtableKey}`,
+    'Content-Type': 'application/json',
+  };
+  const airtableTable = (table) =>
+    `https://api.airtable.com/v0/${airtableBase}/${encodeURIComponent(table)}`;
+
+  const filter = encodeURIComponent(`{Transaction_ID}="${tx.id}"`);
+  const duplicateResponse = await fetch(
+    `${airtableTable('Pagos')}?filterByFormula=${filter}&maxRecords=1&fields%5B%5D=Transaction_ID`,
+    { headers },
+  );
+  if (!duplicateResponse.ok) {
+    throw new Error(`Airtable payment lookup failed (${duplicateResponse.status})`);
+  }
+  const duplicateData = await duplicateResponse.json();
+  if (duplicateData.records?.length) return true;
+
+  const year = new Date().getFullYear();
+  const txSuffix = tx.id.slice(-4).toUpperCase();
+  const numReserva = `GG-${year}-${txSuffix}`;
+
+  const quotationResponse = await fetch(
+    `${airtableTable('CotizacionesGG')}/${encodeURIComponent(entityId)}`,
+    {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({
+        fields: {
+          Estado: 'Pagado',
+          PayU_Reference: tx.reference,
+          PayU_Transaction_ID: tx.id,
+          Valor_Pagado: valorCOP,
+          Numero_Reserva: numReserva,
+          Etapa_CRM: 'Ganado',
+        },
+      }),
+    },
+  );
+  if (!quotationResponse.ok) {
+    throw new Error(`Airtable quotation update failed (${quotationResponse.status})`);
+  }
+
+  const paymentResponse = await fetch(airtableTable('Pagos'), {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      fields: {
+        ID: numReserva,
+        Transaction_ID: tx.id,
+        Monto: valorCOP,
+        Metodo_Pago: tx.payment_method_type || 'Wompi',
+        Estado: 'Completado',
+        Fecha_Pago: new Date().toISOString(),
+        Referencia: tx.reference,
+      },
+    }),
+  });
+  if (!paymentResponse.ok) {
+    throw new Error(`Airtable payment creation failed (${paymentResponse.status})`);
+  }
+
+  const makeWebhookPayments = process.env.MAKE_WEBHOOK_PAGOS;
+  if (makeWebhookPayments) {
+    fetch(makeWebhookPayments, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cotizacion_id: entityId,
+        reference_sale: tx.reference,
+        transaction_id: tx.id,
+        valor: valorCOP,
+        moneda: tx.currency || 'COP',
+        metodo_pago: tx.payment_method_type || 'Wompi',
+        email_comprador: tx.customer_email || '',
+        numero_reserva: numReserva,
+        fecha_pago: new Date().toISOString(),
+      }),
+    }).catch((error) => auditPayment('make_webhook_failed', {
+      error_type: error?.name || 'Error',
+    }));
+  }
+  return false;
+}
 
 // ─── GET /api/payments/debug-sign — diagnóstico de firma (solo sandbox) ───────
 router.get('/debug-sign', (req, res) => {
